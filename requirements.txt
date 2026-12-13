@@ -1,0 +1,6 @@
+ultralytics>=8.3.0
+opencv-python>=4.9
+mediapipe==0.10.14
+pyyaml
+numpy<2.0
+roboflow
