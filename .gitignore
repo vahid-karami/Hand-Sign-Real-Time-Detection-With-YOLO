@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Data (recorded frames, datasets, zips) stays local
+data/
+*.zip
+
+# Trained weights and recorded videos
+models/*.pt
+output/*
+!output/.gitkeep
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
