@@ -1,0 +1,27 @@
+# Shared settings for all scripts.
+
+# Order matters: the index is the YOLO class id. Don't reorder after training.
+classes:
+  - hello
+  - thank_you
+  - "yes"
+  - "no"
+  - i_love_you
+  - please
+
+# Folder name used for "no sign" frames (saved with empty label files).
+background_class: background
+
+camera:
+  index: 0          # 0 = built-in MacBook camera. Try 1 if you use Continuity Camera / external cam.
+  width: 1280
+  height: 720
+
+live:
+  model: models/best.pt
+  conf: 0.5         # minimum confidence to draw a box
+  imgsz: 640
+  smooth_frames: 6  # how many recent frames vote for the caption word
+  smooth_min: 4     # votes needed before the caption changes
+  output_size: 1080 # recorded video is square, this many pixels per side
+  output_fps: 30
