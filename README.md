@@ -11,11 +11,8 @@ python scripts/check_camera.py        # macOS asks for camera access the first t
 ```
 If the camera doesn't open: System Settings → Privacy & Security → Camera → turn on your terminal app, then restart it.
 
-## 1. Public dataset (Roboflow)
-1. Make a free account at roboflow.com and search **Universe** for an ASL words dataset with classes like `Hello, Thanks, Yes, No, ILoveYou` (search "sign language hello thanks yes no").
-2. **Download Dataset → format "YOLOv11" (or YOLOv8) → download zip**, and unzip it to `data/roboflow/` (it holds `data.yaml`, `train/`, `valid/`, `test/`).
-
-Any class without public data (often *please*) comes from your own frames only.
+## 1. Public dataset (optional)
+The model trains fine on your own frames alone: it only has to recognise you, at your camera distance. To add public data, download a Roboflow Universe dataset whose classes include these **words**. An alphabet (A–Z) dataset won't match. Use the **YOLOv11** format, and pick a version without horizontal flip. Unzip it to `data/roboflow/`.
 
 ## 2. Record your own frames
 ```bash
@@ -31,7 +28,8 @@ MediaPipe finds your hands and writes the YOLO boxes. Open `data/own/preview_*.j
 
 ## 4. Merge → zip
 ```bash
-python scripts/merge_dataset.py --roboflow data/roboflow --zip
+python scripts/merge_dataset.py --zip                            # your own frames only
+python scripts/merge_dataset.py --roboflow data/roboflow --zip   # with a public dataset
 ```
 It prints a table of images per class and split, and writes `data/merged.zip`.
 
