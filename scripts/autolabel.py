@@ -10,10 +10,12 @@ Preview:  data/own/preview_<sign>.jpg  (check these, then delete bad raw frames
 """
 import argparse
 import shutil
+import urllib.request
 
 import cv2
 import mediapipe as mp
 import numpy as np
+from mediapipe.tasks.python import BaseOptions, vision
 
 from common import ROOT, load_config
 
@@ -30,17 +32,32 @@ if out_dir.exists():
 (out_dir / "images").mkdir(parents=True)
 (out_dir / "labels").mkdir(parents=True)
 
-hands = mp.solutions.hands.Hands(static_image_mode=True, max_num_hands=2,
-                                 min_detection_confidence=args.min_conf)
+# MediaPipe Tasks HandLandmarker (works on mediapipe 0.10.x and 1.x; the old
+# mp.solutions API is gone in new versions). The model file is downloaded once.
+HAND_MODEL = ROOT / "models" / "hand_landmarker.task"
+HAND_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+                  "hand_landmarker/float16/latest/hand_landmarker.task")
+if not HAND_MODEL.exists():
+    print("Downloading MediaPipe hand model ...")
+    HAND_MODEL.parent.mkdir(exist_ok=True)
+    urllib.request.urlretrieve(HAND_MODEL_URL, HAND_MODEL)
+
+hands = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
+    base_options=BaseOptions(model_asset_path=str(HAND_MODEL)),
+    running_mode=vision.RunningMode.IMAGE,
+    num_hands=2,
+    min_hand_detection_confidence=args.min_conf,
+))
 
 
 def hand_box(img):
     """Returns (x1, y1, x2, y2) in pixels around all hands, or None."""
     h, w = img.shape[:2]
-    res = hands.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    if not res.multi_hand_landmarks:
+    rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    res = hands.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
+    if not res.hand_landmarks:
         return None
-    pts = np.array([(lm.x * w, lm.y * h) for hl in res.multi_hand_landmarks for lm in hl.landmark])
+    pts = np.array([(lm.x * w, lm.y * h) for hand in res.hand_landmarks for lm in hand])
     x1, y1 = pts.min(axis=0)
     x2, y2 = pts.max(axis=0)
     bw, bh = x2 - x1, y2 - y1
