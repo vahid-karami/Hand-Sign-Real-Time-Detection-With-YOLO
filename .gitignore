@@ -10,6 +10,7 @@ data/
 
 # Trained weights and recorded videos
 models/*.pt
+models/*.task
 output/*
 !output/.gitkeep
 

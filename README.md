@@ -5,7 +5,7 @@ Detects 6 signs live: **hello, thank you, yes, no, I love you, please**. It draw
 ## 0. Setup (Mac, once)
 ```bash
 cd Hand-Sign-Real-Time-Detection-With-YOLO
-python3.11 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # Python 3.11–3.13
 pip install -r requirements.txt
 python scripts/check_camera.py        # macOS asks for camera access the first time
 ```
