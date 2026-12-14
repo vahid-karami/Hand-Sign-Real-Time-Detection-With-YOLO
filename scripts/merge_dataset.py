@@ -119,9 +119,13 @@ for i, img in enumerate(own_imgs):
         add(img, lines, "test", "own")
 
 # --- data.yaml --------------------------------------------------------------
+if counts["train"]["_images"] == 0 or counts["val_own"]["_images"] == 0:
+    raise SystemExit("No training or validation images. Record frames (collect.py) and run autolabel.py first.")
 base = {"path": str(out.resolve()), "names": {i: c for i, c in enumerate(classes)}}
+# Only list val folders that have images (val/ is empty when there's no Roboflow data).
+val = [f"{s}/images" for s in ["val", "val_own"] if counts[s]["_images"]]
 (out / "data.yaml").write_text(yaml.safe_dump(
-    base | {"train": "train/images", "val": ["val/images", "val_own/images"], "test": "test/images"},
+    base | {"train": "train/images", "val": val if len(val) > 1 else val[0], "test": "test/images"},
     sort_keys=False))
 (out / "data_own.yaml").write_text(yaml.safe_dump(
     base | {"train": "train/images", "val": "val_own/images"}, sort_keys=False))
